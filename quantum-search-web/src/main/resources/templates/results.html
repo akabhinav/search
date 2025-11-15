@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${query} + ' - QuantumSearch'">Search Results</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #fff;
+        }
+
+        .header {
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            border-bottom: 1px solid #ebebeb;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #4285f4, #ea4335, #fbbc04, #34a853);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            cursor: pointer;
+        }
+
+        .search-box-header {
+            flex: 1;
+            max-width: 600px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            border: 1px solid #dfe1e5;
+            border-radius: 24px;
+            padding: 8px 15px;
+        }
+
+        .search-box input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            padding: 5px 10px;
+        }
+
+        .search-btn {
+            background: #4285f4;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .search-btn:hover {
+            background: #3367d6;
+        }
+
+        .tabs {
+            padding: 0 30px;
+            display: flex;
+            gap: 20px;
+            border-bottom: 1px solid #ebebeb;
+        }
+
+        .tab {
+            padding: 12px 0;
+            color: #70757a;
+            text-decoration: none;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            color: #4285f4;
+            border-bottom-color: #4285f4;
+        }
+
+        .tab:hover {
+            color: #4285f4;
+        }
+
+        .content {
+            max-width: 652px;
+            margin: 0 auto;
+            padding: 20px 30px;
+        }
+
+        .stats {
+            color: #70757a;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .did-you-mean {
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        .did-you-mean a {
+            color: #4285f4;
+            text-decoration: none;
+        }
+
+        .result {
+            margin-bottom: 30px;
+        }
+
+        .result-url {
+            color: #202124;
+            font-size: 14px;
+            margin-bottom: 3px;
+        }
+
+        .result-title {
+            font-size: 20px;
+            color: #1a0dab;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 3px;
+            cursor: pointer;
+        }
+
+        .result-title:hover {
+            text-decoration: underline;
+        }
+
+        .result-title:visited {
+            color: #609;
+        }
+
+        .result-snippet {
+            color: #4d5156;
+            font-size: 14px;
+            line-height: 1.58;
+        }
+
+        .result-meta {
+            font-size: 12px;
+            color: #70757a;
+            margin-top: 5px;
+        }
+
+        .pagination {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 40px;
+            padding-bottom: 40px;
+        }
+
+        .page-btn {
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border: 1px solid #f8f9fa;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            color: #202124;
+        }
+
+        .page-btn:hover {
+            border-color: #dadce0;
+        }
+
+        .page-btn.active {
+            background: #4285f4;
+            color: white;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #70757a;
+        }
+
+        .score {
+            display: inline-block;
+            background: #e8f0fe;
+            color: #1967d2;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo" onclick="window.location.href='/'">QuantumSearch</div>
+
+        <div class="search-box-header">
+            <form action="/search" method="get">
+                <div class="search-box">
+                    <span>🔍</span>
+                    <input type="text" name="q" th:value="${query}" autofocus>
+                    <button type="submit" class="search-btn">Search</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <a href="#" class="tab active" th:classappend="${searchType == 'web'} ? 'active' : ''">🌐 All</a>
+        <a href="#" class="tab" th:classappend="${searchType == 'image'} ? 'active' : ''">🖼️ Images</a>
+        <a href="#" class="tab" th:classappend="${searchType == 'news'} ? 'active' : ''">📰 News</a>
+        <a href="#" class="tab" th:classappend="${searchType == 'video'} ? 'active' : ''">🎥 Videos</a>
+    </div>
+
+    <div class="content">
+        <div class="stats">
+            About <span th:text="${response.totalResults}">0</span> results
+            (<span th:text="${#numbers.formatDecimal(response.searchTime, 1, 2)}">0.00</span> seconds)
+        </div>
+
+        <div class="did-you-mean" th:if="${response.didYouMean}">
+            Did you mean:
+            <a th:href="@{/search(q=${response.correctedQuery})}"
+               th:text="${response.correctedQuery}">corrected query</a>
+        </div>
+
+        <div th:if="${response.results.isEmpty()}" class="no-results">
+            <h2>No results found</h2>
+            <p>Try different keywords or check your spelling</p>
+        </div>
+
+        <div th:each="result : ${response.results}" class="result">
+            <div class="result-url" th:text="${result.displayUrl}">example.com/page</div>
+            <a class="result-title" th:href="${result.url}" th:text="${result.title}" target="_blank">
+                Result Title
+            </a>
+            <span class="score" th:text="'Score: ' + ${#numbers.formatDecimal(result.finalScore, 1, 2)}">0.00</span>
+            <div class="result-snippet" th:text="${result.snippet}">
+                This is a snippet of the search result showing relevant content...
+            </div>
+            <div class="result-meta">
+                <span th:if="${result.language}" th:text="'Language: ' + ${result.language}"></span>
+                <span th:if="${result.isSecure}"> • 🔒 Secure</span>
+                <span th:if="${result.isMobileFriendly}"> • 📱 Mobile-friendly</span>
+            </div>
+        </div>
+
+        <div class="pagination" th:if="${response.totalResults > response.resultsPerPage}">
+            <a th:if="${currentPage > 0}"
+               th:href="@{/search(q=${query}, page=${currentPage - 1}, type=${searchType})}"
+               class="page-btn">← Previous</a>
+
+            <a th:each="i : ${#numbers.sequence(0, T(java.lang.Math).min(9, (response.totalResults / response.resultsPerPage)))}"
+               th:href="@{/search(q=${query}, page=${i}, type=${searchType})}"
+               th:text="${i + 1}"
+               th:classappend="${i == currentPage} ? 'active' : ''"
+               class="page-btn">1</a>
+
+            <a th:if="${(currentPage + 1) * response.resultsPerPage < response.totalResults}"
+               th:href="@{/search(q=${query}, page=${currentPage + 1}, type=${searchType})}"
+               class="page-btn">Next →</a>
+        </div>
+    </div>
+</body>
+</html>

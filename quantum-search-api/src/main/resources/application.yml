@@ -1,0 +1,15 @@
+server:
+  port: 8080
+  compression:
+    enabled: true
+
+spring:
+  application:
+    name: QuantumSearch API
+
+logging:
+  level:
+    com.quantumsearch: INFO
+    org.apache.lucene: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
